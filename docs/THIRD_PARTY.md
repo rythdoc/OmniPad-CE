@@ -2,7 +2,7 @@
 
 ## Realtek Bluetooth firmware
 
-Release builds embed `rtl_bt/rtl8761bu_fw.bin` and `rtl_bt/rtl8761bu_config.bin` from [linux-firmware](https://git.kernel.org/pub/scm/linux/kernel/git/firmware/linux-firmware.git). OmniPad uploads them, unchanged, to RTL8761B USB Bluetooth adapters. They are not part of this repository; `tools/get-bt-firmware.sh` downloads them. Their licence, as linux-firmware ships it:
+Release builds embed `rtl_bt/rtl8761bu_fw.bin`, `rtl_bt/rtl8761bu_config.bin`, `rtl_bt/rtl8821c_fw.bin` and `rtl_bt/rtl8821c_config.bin` from [linux-firmware](https://git.kernel.org/pub/scm/linux/kernel/git/firmware/linux-firmware.git). OmniPad uploads them, unchanged, to RTL8761BU USB Bluetooth adapters and to the RTL8821CU Bluetooth side of Wi-Fi + Bluetooth sticks such as the TP-Link Archer T2UB Nano rev 1. They are not part of this repository; `tools/get-bt-firmware.sh` downloads them. Their licence, as linux-firmware ships it:
 
 ```
 Copyright (c) 2010, Realtek Semiconductor Corporation

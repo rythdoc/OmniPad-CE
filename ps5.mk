@@ -64,7 +64,16 @@ $(GEN)/rtl8761bu_config.h: $(wildcard $(RTL_DIR)/rtl8761bu_config.bin) tools/emb
 	@mkdir -p $(GEN)
 	python3 tools/embed_web.py --optional $(RTL_DIR)/rtl8761bu_config.bin $@ RTL8761BU_CONFIG
 
-$(BUILD)/bt_adapter.o: $(GEN)/rtl8761bu_fw.h $(GEN)/rtl8761bu_config.h
+$(GEN)/rtl8821c_fw.h: $(wildcard $(RTL_DIR)/rtl8821c_fw.bin) tools/embed_web.py
+	@mkdir -p $(GEN)
+	python3 tools/embed_web.py --optional $(RTL_DIR)/rtl8821c_fw.bin $@ RTL8821C_FW
+
+$(GEN)/rtl8821c_config.h: $(wildcard $(RTL_DIR)/rtl8821c_config.bin) tools/embed_web.py
+	@mkdir -p $(GEN)
+	python3 tools/embed_web.py --optional $(RTL_DIR)/rtl8821c_config.bin $@ RTL8821C_CONFIG
+
+$(BUILD)/bt_adapter.o: $(GEN)/rtl8761bu_fw.h $(GEN)/rtl8761bu_config.h \
+                       $(GEN)/rtl8821c_fw.h $(GEN)/rtl8821c_config.h
 
 # Icon of the Media tab tile (assets/launcher/icon.html renders it)
 $(GEN)/launcher_icon.h: assets/launcher/icon0.png tools/embed_web.py

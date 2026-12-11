@@ -80,10 +80,11 @@ The PS5 has only one Bluetooth radio, and the DualSense needs it. Sharing it wit
 | Adapter | Chip | Status |
 |---|---|:---:|
 | TP-Link UB500 (`2357:0604`) | Realtek RTL8761BU | ✅ Tested. OmniPad loads its firmware by itself. |
+| TP-Link Archer T2UB Nano rev 1 (`0bda:c820`) | Realtek RTL8821CU | 🟡 Written from the spec, not yet tested on a console. OmniPad embeds and loads its Bluetooth firmware; only the Bluetooth side is used (Wi-Fi stays off). |
 | Other RTL8761B / RTL8761BU adapters | Realtek RTL8761B | Should work: same chip and firmware |
 | Generic "CSR 4.0" dongles, Baseus included (`0a12:0001`, CSR8510 clones) | CSR8510 clone | ⚠️ Tested, with limits. One pad works. Searching for a second pad while one is playing can lock the chip up: both drop, and OmniPad resets it or asks you to replug it. |
 | Other adapters that need no firmware (genuine CSR8510, some Broadcom) | various | Should work, not yet tested |
-| Other Realtek chips (RTL8821C, RTL8822B, …) | Realtek | Not yet: they need their own firmware |
+| Other Realtek chips (RTL8822B, RTL8822C, …) | Realtek | Not yet: they need their own firmware |
 
 For more than one Bluetooth pad, prefer an RTL8761B adapter. The adapter can stay plugged in all the time. While no Bluetooth controller is connected, OmniPad keeps searching for pads in pairing mode. Once one is connected, it only takes a quick look every 20 seconds. It does not look at all while an Xbox Series controller is connected, nor on CSR8510 clones: use **Pair controller** in the dashboard for a second pad there.
 
@@ -129,7 +130,7 @@ export PS5_PAYLOAD_SDK=/opt/ps5-payload-sdk && make
 make test
 ```
 
-`get-bt-firmware.sh` downloads the Realtek firmware from linux-firmware into `firmware/`. That folder is not in the repository. Without it, the build still works, but RTL8761B adapters stay on their factory firmware and won't find any pads.
+`get-bt-firmware.sh` downloads the Realtek firmware (RTL8761BU and RTL8821CU) from linux-firmware into `firmware/`. That folder is not in the repository. Without it, the build still works, but those Realtek adapters stay on their factory firmware and won't find any pads.
 
 More detail: [docs/HOW_IT_WORKS.md](docs/HOW_IT_WORKS.md) and [docs/FIRMWARE_1360_GUIDE.md](docs/FIRMWARE_1360_GUIDE.md).
 
@@ -147,6 +148,6 @@ OmniPad is GPL-3.0. It builds on:
 - **MegaCadeDev:** [YetAnotherControllerEnabler](https://github.com/MegaCadeDev/YetAnotherControllerEnabler), for the profile screen work in `SceShellUI`.
 - **The ps5-payload-sdk, kstuff and etaHEN teams.**
 
-The released ELF carries Realtek's RTL8761BU Bluetooth firmware from linux-firmware. Realtek's licence allows that; its notice is in [docs/THIRD_PARTY.md](docs/THIRD_PARTY.md).
+The released ELF carries Realtek's RTL8761BU and RTL8821CU Bluetooth firmware from linux-firmware. Realtek's licence allows that; its notice is in [docs/THIRD_PARTY.md](docs/THIRD_PARTY.md).
 
 This is an independent project for interoperability and accessibility. It has no Sony code, no DRM circumvention and no keys. Product names belong to their owners.

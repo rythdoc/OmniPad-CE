@@ -41,7 +41,7 @@ Shared state goes through `ps5_vpad.c` (`g_vpad_mutex`) and small mutex-guarded 
 - Bring-up sequence:
   1. HCI reset.
   2. Read the version.
-  3. If the chip is a Realtek RTL8761B still on its ROM (subversion `0x8761`), load the linux-firmware patch (`bt_rtl.c`, vendor command `0xFC20`, 252-byte fragments).
+  3. If the chip is a Realtek still on its factory ROM and this build embeds its firmware — RTL8761BU (`0x8761`/`0x000b`) or RTL8821CU (`0x8821`/`0x000c`, e.g. Archer T2UB Nano rev 1) — load the matching linux-firmware patch and USB config (`bt_rtl.c`, vendor command `0xFC20`, 252-byte fragments). Chips already running a patch, and Realtek ROMs whose firmware is not embedded, are left as they are.
   4. Reset again.
   5. Set the class of device and the name "OmniPad", turn on extended inquiry results, then `host_open`.
 - Transport: the event endpoint (interrupt) and ACL (bulk) each keep one read queued. Events and ACL packets are rebuilt from their headers. Host commands go through a queue that respects the controller's command credits (Num_HCI_Command_Packets).

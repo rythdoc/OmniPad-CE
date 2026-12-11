@@ -10,7 +10,57 @@ int rtl_expected_project(uint16_t lmp_subversion, uint16_t hci_revision)
     /* Same ids as Linux btrtl's project_id_to_lmp_subver table */
     if (lmp_subversion == 0x8761 && hci_revision == 0x000b) return 14; /* RTL8761B(U) */
     if (lmp_subversion == 0x8761 && hci_revision == 0x000a) return 3;  /* RTL8761A */
+    if (lmp_subversion == 0x8821 && hci_revision == 0x000c) return 10; /* RTL8821CU */
     return -1;
+}
+
+/* Factory ROM version tuples of Realtek USB Bluetooth chips (Linux btrtl ic_id_table, HCI_USB
+ * entries, including the 8822E revision). A chip already running a patch reports the patch's own
+ * version instead, so it matches none of these and is left alone. */
+static const struct {
+    uint16_t   lmp_sub, hci_rev;
+    rtl_chip_t chip;   /* embedded firmware for this ROM, or RTL_CHIP_NONE */
+} k_usb_roms[] = {
+    { 0x8761, 0x000b, RTL_CHIP_8761BU },   /* RTL8761BU (TP-Link UB500) */
+    { 0x8821, 0x000c, RTL_CHIP_8821CU },   /* RTL8821CU (TP-Link Archer T2UB Nano) */
+    { 0x1200, 0x000b, RTL_CHIP_NONE   },   /* RTL8723AU */
+    { 0x8723, 0x000b, RTL_CHIP_NONE   },   /* RTL8723BU */
+    { 0x8723, 0x000d, RTL_CHIP_NONE   },   /* RTL8723DU */
+    { 0x8761, 0x000a, RTL_CHIP_NONE   },   /* RTL8761AU */
+    { 0x8761, 0x000e, RTL_CHIP_NONE   },   /* RTL8761CU */
+    { 0x8821, 0x000a, RTL_CHIP_NONE   },   /* RTL8821AU */
+    { 0x8822, 0x000b, RTL_CHIP_NONE   },   /* RTL8822BU */
+    { 0x8822, 0x000c, RTL_CHIP_NONE   },   /* RTL8822CU */
+    { 0x8822, 0x000e, RTL_CHIP_NONE   },   /* RTL8822EU */
+    { 0x8851, 0x000b, RTL_CHIP_NONE   },   /* RTL8851BU */
+    { 0x8852, 0x000a, RTL_CHIP_NONE   },   /* RTL8852AU */
+    { 0x8852, 0x000b, RTL_CHIP_NONE   },   /* RTL8852BU */
+    { 0x8852, 0x000c, RTL_CHIP_NONE   },   /* RTL8852CU */
+    { 0x8852, 0x0087, RTL_CHIP_NONE   },   /* RTL8852BT / 8852BE-VT */
+    { 0x8922, 0x000a, RTL_CHIP_NONE   },   /* RTL8922AU */
+};
+
+rtl_chip_t rtl_rom_chip(uint16_t lmp_subversion, uint16_t hci_revision)
+{
+    for (size_t i = 0; i < sizeof(k_usb_roms) / sizeof(k_usb_roms[0]); i++)
+        if (k_usb_roms[i].lmp_sub == lmp_subversion && k_usb_roms[i].hci_rev == hci_revision)
+            return k_usb_roms[i].chip;
+    return RTL_CHIP_NONE;
+}
+
+const char *rtl_chip_name(rtl_chip_t chip)
+{
+    if (chip == RTL_CHIP_8761BU) return "RTL8761BU";
+    if (chip == RTL_CHIP_8821CU) return "RTL8821CU";
+    return "unknown";
+}
+
+int rtl_is_usb_rom(uint16_t lmp_subversion, uint16_t hci_revision)
+{
+    for (size_t i = 0; i < sizeof(k_usb_roms) / sizeof(k_usb_roms[0]); i++)
+        if (k_usb_roms[i].lmp_sub == lmp_subversion && k_usb_roms[i].hci_rev == hci_revision)
+            return 1;
+    return 0;
 }
 
 /* The project id sits in an extension section read backwards from the end of the file */

@@ -30,6 +30,8 @@
 #include <dev/usb/usbdi.h>
 #include "rtl8761bu_fw.h"
 #include "rtl8761bu_config.h"
+#include "rtl8821c_fw.h"
+#include "rtl8821c_config.h"
 #endif
 
 #define BT_SCAN_INTERVAL_MS 2000
@@ -681,12 +683,27 @@ static int read_version(bt_dev_t *d, bt_version_t *v)
 
 static void realtek_firmware(bt_dev_t *d, bt_version_t *v)
 {
-    if (v->lmp_sub != 0x8761) {
-        log_line("bt: Realtek chip already running patched firmware (subversion 0x%04x)", v->lmp_sub);
+    rtl_chip_t chip = rtl_rom_chip(v->lmp_sub, v->hci_rev);
+    if (chip == RTL_CHIP_NONE) {
+        if (rtl_is_usb_rom(v->lmp_sub, v->hci_rev))
+            log_line("bt: no embedded firmware for this Realtek chip (rev 0x%04x, subversion 0x%04x); "
+                     "this build carries RTL8761BU and RTL8821CU", v->hci_rev, v->lmp_sub);
+        else
+            log_line("bt: Realtek chip already running patched firmware (subversion 0x%04x)", v->lmp_sub);
         return;
     }
-    if (RTL8761BU_FW_LEN == 0) {
-        log_line("bt: this build carries no Realtek firmware, staying on ROM firmware");
+
+    const uint8_t *fw = (const uint8_t *)RTL8761BU_FW, *config = (const uint8_t *)RTL8761BU_CONFIG;
+    size_t fw_len = RTL8761BU_FW_LEN, config_len = RTL8761BU_CONFIG_LEN;
+    if (chip == RTL_CHIP_8821CU) {
+        fw = (const uint8_t *)RTL8821C_FW;
+        fw_len = RTL8821C_FW_LEN;
+        config = (const uint8_t *)RTL8821C_CONFIG;
+        config_len = RTL8821C_CONFIG_LEN;
+    }
+    const char *name = rtl_chip_name(chip);
+    if (fw_len == 0) {
+        log_line("bt: this build carries no %s firmware, staying on ROM firmware", name);
         return;
     }
     int want = rtl_expected_project(v->lmp_sub, v->hci_rev);
@@ -699,22 +716,20 @@ static void realtek_firmware(bt_dev_t *d, bt_version_t *v)
 
     static uint8_t data[64 * 1024];
     rtl_fw_info_t info;
-    int total = rtl_fw_build((const uint8_t *)RTL8761BU_FW, RTL8761BU_FW_LEN,
-                             (const uint8_t *)RTL8761BU_CONFIG, RTL8761BU_CONFIG_LEN,
-                             rom, data, sizeof(data), &info);
+    int total = rtl_fw_build(fw, fw_len, config, config_len, rom, data, sizeof(data), &info);
     if (want < 0 || info.project_id != want) {
-        log_line("bt: no firmware for this Realtek chip (rev 0x%04x, ROM %u); the embedded one is for RTL8761B",
-                 v->hci_rev, rom);
+        log_line("bt: embedded %s firmware (project %d) does not match this chip (rev 0x%04x, project %d)",
+                 name, info.project_id, v->hci_rev, want);
         return;
     }
     if (total < 0) {
-        log_line("bt: RTL8761B firmware has no patch for ROM %u (error %d)", rom, total);
+        log_line("bt: %s firmware has no patch for ROM %u (error %d)", name, rom, total);
         return;
     }
 
     int frags = (total + RTL_FRAGMENT_LEN - 1) / RTL_FRAGMENT_LEN;
-    log_line("bt: loading RTL8761B firmware 0x%08x: patch %d (%d bytes) + config %d bytes, %d fragments",
-             info.fw_version, info.patch_index, info.patch_len, info.config_len, frags);
+    log_line("bt: loading %s firmware 0x%08x: patch %d (%d bytes) + config %d bytes, %d fragments",
+             name, info.fw_version, info.patch_index, info.patch_len, info.config_len, frags);
     long t0 = now_ms();
     for (int n = 0; n < frags; n++) {
         uint8_t frag[1 + RTL_FRAGMENT_LEN];
@@ -1275,8 +1290,9 @@ int bt_adapter_init(void)
         return 0;
     }
     g_bt.running = 1;
-    log_line("bt: watching for a USB Bluetooth adapter (firmware for RTL8761B %s)",
-             RTL8761BU_FW_LEN ? "embedded" : "not embedded");
+    log_line("bt: watching for a USB Bluetooth adapter (RTL8761BU firmware %s, RTL8821CU firmware %s)",
+             RTL8761BU_FW_LEN ? "embedded" : "not embedded",
+             RTL8821C_FW_LEN ? "embedded" : "not embedded");
     return 1;
 }
 

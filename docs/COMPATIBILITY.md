@@ -88,12 +88,13 @@ The PS5 has one Bluetooth radio, and the DualSense needs it. Sharing it with the
 | Adapter | Chip | Status |
 |---|---|---|
 | TP-Link UB500 (`2357:0604`) | Realtek RTL8761BU | 🟢 **Verified on PS5 Hardware**: OmniPad uploads the linux-firmware patch on its own (~0.3 s) |
+| TP-Link Archer T2UB Nano rev 1 (`0bda:c820`) | Realtek RTL8821CU | 🟡 **Experimental (Spec-Implemented)**: OmniPad embeds `rtl8821c_fw.bin` + `rtl8821c_config.bin` from linux-firmware and uploads them to the chip's ROM (`lmp_sub 0x8821`, `hci_rev 0x000c`, project 10). Its Bluetooth HCI interface is interface 0 (interface 1 is Bluetooth audio, interface 2 is Wi-Fi); only Bluetooth is driven, Wi-Fi is not used. If the stick first enumerates as its Windows driver CD (`0bda:1a2b`) instead of `0bda:c820`, unplug and replug it so it comes back in Wi-Fi + Bluetooth mode. Not yet tested on a PS5 |
 | Other RTL8761B / RTL8761BU adapters | Realtek RTL8761B | 🟡 Same chip and firmware: expected to work |
 | Generic "CSR 4.0" dongles, Baseus included (`0a12:0001`, manufacturer not CSR) | CSR8510 clone | 🟠 **Verified, with limits**: one pad works, and a DS4 and a USB 8BitDo dongle work together. They get no background search or LE scan with a pad connected. An HCI command sent while a pad is reporting can hang the chip for 5 s and lock it up: the Pair button with a pad playing can do that. A locked-up adapter gets a USB reset (`USB_DEVICEENUMERATE`), and if it does not come back the user is asked to replug it. |
 | Other adapters that need no firmware (genuine CSR8510, some Broadcom) | various | 🟡 Expected to work, not tested |
-| Other Realtek chips (RTL8821C, RTL8822B, ...) | Realtek | 🔴 Not yet: each needs its own firmware |
+| Other Realtek chips (RTL8822B, RTL8822C, ...) | Realtek | 🔴 Not yet: each needs its own firmware |
 
-Any USB device with a Bluetooth HCI interface (class `E0/01/01`) is used, except MediaTek (`0e8d`) and Marvell (`1286`), the vendors of the console's own radio.
+Any USB device with a Bluetooth HCI interface (class `E0/01/01`) on interface 0, alt setting 0 is used, except MediaTek (`0e8d`) and Marvell (`1286`), the vendors of the console's own radio. Wi-Fi + Bluetooth combo sticks such as the Archer T2UB Nano rev 1 expose Bluetooth on interface 0, so they match too.
 
 ### Controllers
 

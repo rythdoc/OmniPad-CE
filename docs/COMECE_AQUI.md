@@ -22,7 +22,7 @@ Depois de iniciar, confira o aviso no canto da tela: **"OmniPad ... ativo"**. El
 
 - **Com fio ou dongle 2.4G:** plugue numa porta USB do PS5. Aparece o aviso "OmniPad: <controle> conectado".
 - **Bluetooth (DualShock 4 ou Xbox Series):**
-  1. Plugue um adaptador Bluetooth USB no PS5. Foram testados o TP-Link UB500 e um genérico "CSR 4.0" comum. Aparece o aviso "adaptador Bluetooth pronto".
+  1. Plugue um adaptador Bluetooth USB no PS5. Foram testados o TP-Link UB500 e um genérico "CSR 4.0" comum. O TP-Link Archer T2UB Nano rev 1 (Wi-Fi + Bluetooth) também tem firmware embutido, mas ainda é experimental no PS5. Aparece o aviso "adaptador Bluetooth pronto".
   2. Coloque o controle em pareamento. No DS4, segure **Share + PS** até a luz piscar rápido. No Xbox, segure o botão de parear, em cima do controle, até o logo piscar rápido.
   3. Em alguns segundos ele conecta. Da próxima vez, é só ligar o controle: **PS** no DS4, o botão **Xbox** no Xbox.
 
@@ -57,7 +57,7 @@ Ninguém precisa fazer isso: o controle já funciona como está. Se o seu não t
 | O painel não abre no celular | O celular e o PS5 precisam estar na mesma rede. Confira o IP no aviso de "ativo". |
 | O ícone da aba Mídia abre uma página de erro | O OmniPad não está rodando, e o ícone ainda não tinha sido aberto com ele rodando. Inicie o payload e abra o ícone de novo. Da próxima vez, aparece a página que explica o que fazer. |
 | Controle com fio não responde | Alguns cabos só carregam, sem passar dados. Teste outro cabo. |
-| Adaptador Bluetooth não aparece no painel | Tire e plugue de novo. Adaptadores Realtek que não sejam RTL8761B ainda não funcionam. |
+| Adaptador Bluetooth não aparece no painel | Tire e plugue de novo. Adaptadores Realtek com firmware embutido: RTL8761BU (TP-Link UB500) e RTL8821CU (TP-Link Archer T2UB Nano rev 1, `0bda:c820`, ainda não testado num PS5; só o Bluetooth é usado, o Wi-Fi não). Se o T2UB Nano aparecer como um CD de drivers (`0bda:1a2b`), tire e plugue de novo até voltar como Wi-Fi + Bluetooth. Outros chips Realtek ainda não funcionam. |
 | Segundo controle não conecta num adaptador genérico, ou com um Xbox Series conectado | Com um controle já conectado, os genéricos "CSR 4.0" não procuram sozinhos, e nenhum adaptador procura enquanto um Xbox Series estiver conectado. Toque em **Parear controle** no painel e coloque o controle em pareamento. Isso pode travar esse chip e derrubar os controles: se o aviso pedir, tire e plugue o adaptador. Pra usar dois controles Bluetooth, prefira um adaptador com chip RTL8761B, como o TP-Link UB500. |
 | O DS4 não conecta por Bluetooth | Coloque em pareamento (**Share + PS**, luz piscando rápido) com o adaptador já plugado. |
 | O DS4 pareado não volta só com PS | Coloque em pareamento de novo. Ele conecta e fica salvo outra vez. |
